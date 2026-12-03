@@ -53,6 +53,12 @@
                         }
                     </div>
                 </div>
+                <!-- Honeypot: hidden from people, bots fill it in. The server drops such requests. -->
+                <div class="honeypot" aria-hidden="true">
+                    <label for="website">Website</label>
+                    <input id="website" name="website" type="text" tabindex="-1" autocomplete="off"
+                        [(ngModel)]="contactData.website">
+                </div>
                 <div id="checkboxContainer">
                     <div id="checkboxWrapper">
                         <input ngModel #checkbox="ngModel" [(ngModel)]="contactData.checkbox" id="checkbox" type="checkbox" name="checkbox" id="checkbox" (click)="checkCheckBox()">

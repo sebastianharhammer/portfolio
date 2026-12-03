@@ -24,6 +24,7 @@ export class ContactComponent {
     email: '',
     message: '',
     checkbox: false,
+    website: '',
   };
 
   mailTest = true;
