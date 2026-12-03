@@ -1,3 +1,4 @@
+import { testProviders } from '../../../testing/test-providers';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { PictureFrameComponent } from './picture-frame.component';
@@ -8,7 +9,8 @@ describe('PictureFrameComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [PictureFrameComponent]
+      imports: [PictureFrameComponent],
+      providers: testProviders,
     })
     .compileComponents();
 
