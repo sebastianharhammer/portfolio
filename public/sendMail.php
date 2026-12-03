@@ -52,7 +52,16 @@ function ip_in_cidr(string $ip, string $cidr): bool
     if ($ipBin === false || $subnetBin === false || strlen($ipBin) !== strlen($subnetBin)) {
         return false;
     }
-    $bits = $bits === null ? strlen($ipBin) * 8 : (int) $bits;
+    $maxBits = strlen($subnetBin) * 8; // 32 for IPv4, 128 for IPv6
+    if ($bits === null) {
+        $bits = $maxBits;
+    } elseif (!preg_match('/^\d{1,3}$/', $bits) || (int) $bits > $maxBits) {
+        // A typo like '1.2.3.4/x' must not become /0 and match every address.
+        error_log("sendMail.php: invalid CIDR in TRUSTED_PROXIES ignored: $cidr");
+        return false;
+    } else {
+        $bits = (int) $bits;
+    }
     $bytes = intdiv($bits, 8);
     if (substr($ipBin, 0, $bytes) !== substr($subnetBin, 0, $bytes)) {
         return false;
