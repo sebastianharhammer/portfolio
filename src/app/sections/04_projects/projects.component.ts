@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnDestroy, inject } from '@angular/core';
 
 import { LanguageService } from '../../services/language.service/language.service';
 import { TranslateModule } from '@ngx-translate/core';
@@ -10,7 +10,7 @@ import { ProjectDetailComponent } from './project-detail/project-detail.componen
   templateUrl: './projects.component.html',
   styleUrl: './projects.component.scss'
 })
-export class ProjectsComponent {
+export class ProjectsComponent implements OnDestroy {
  languageService = inject(LanguageService);
  selectedProject: string = '';
 
@@ -26,5 +26,11 @@ export class ProjectsComponent {
  closeProjectDetail() {
   this.isProjectDetailVisible = false;
   document.body.style.overflow = 'auto';
+ }
+ ngOnDestroy() {
+  // Never leave the page scroll-locked if we are destroyed while the detail view is open.
+  if (this.isProjectDetailVisible) {
+   document.body.style.overflow = 'auto';
+  }
  }
 }
