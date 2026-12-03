@@ -1,29 +1,26 @@
 import { TestBed } from '@angular/core/testing';
 import { AppComponent } from './app.component';
+import { testProviders } from '../testing/test-providers';
 
 describe('AppComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [AppComponent],
+      providers: testProviders,
     }).compileComponents();
   });
 
   it('should create the app', () => {
     const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
+    expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it(`should have the 'Sebastian Harhammer - Portfolio' title`, () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.componentInstance;
-    expect(app.title).toEqual('Sebastian Harhammer - Portfolio');
-  });
-
-  it('should render title', () => {
+  it('renders header, router outlet and footer', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, Sebastian Harhammer - Portfolio');
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('app-header')).not.toBeNull();
+    expect(el.querySelector('router-outlet')).not.toBeNull();
+    expect(el.querySelector('app-footer')).not.toBeNull();
   });
 });

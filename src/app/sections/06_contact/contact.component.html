@@ -22,8 +22,8 @@
                 <div id="nameFormContainer" class="formContainer">
                     <h2 class="formTitle">{{ 'contact.contactForm.nameLabel' | translate }}</h2>
                     <div id="nameForm">
-                        <input ngModel #name="ngModel" name="name" [(ngModel)]="contactData.name" class="form-input"
-                            type="text" placeholder="{{ 'contact.contactForm.namePlaceholder' | translate }}" required
+                        <input #name="ngModel" name="name" [(ngModel)]="contactData.name" class="form-input"
+                            type="text" trimmedMinLength="3" maxlength="100" placeholder="{{ 'contact.contactForm.namePlaceholder' | translate }}" required
                             autocomplete="off">
                         @if (!name.valid && name.touched && !name.disabled) {
                         <span class="errorMessage">{{ 'contact.contactForm.nameError' | translate }}</span>
@@ -33,8 +33,8 @@
                 <div id="emailFormContainer" class="formContainer">
                     <h2 class="formTitle">{{ 'contact.contactForm.emailLabel' | translate }}</h2>
                     <div id="emailForm">
-                        <input ngModel #email="ngModel" name="email" [(ngModel)]="contactData.email" class="form-input"
-                            type="email" placeholder="{{ 'contact.contactForm.emailPlaceholder' | translate }}"
+                        <input #email="ngModel" name="email" [(ngModel)]="contactData.email" class="form-input"
+                            type="email" maxlength="254" placeholder="{{ 'contact.contactForm.emailPlaceholder' | translate }}"
                             pattern="[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}" required autocomplete="off">
                         @if (!email.valid && email.touched && !email.disabled) {
                         <span class="errorMessage">{{ 'contact.contactForm.emailError' | translate }}</span>
@@ -44,8 +44,8 @@
                 <div id="messageFormContainer" class="formContainer">
                     <h2 class="formTitle">{{ 'contact.contactForm.messageLabel' | translate }}</h2>
                     <div id="messageForm">
-                        <textarea #message="ngModel" ngModel name="message" [(ngModel)]="contactData.message"
-                            class="form-input" minlength="4"
+                        <textarea #message="ngModel" name="message" [(ngModel)]="contactData.message"
+                            class="form-input" trimmedMinLength="4" maxlength="5000"
                             placeholder="{{ 'contact.contactForm.messagePlaceholder' | translate }}" required
                             autocomplete="off"></textarea>
                         @if (!message.valid && message.touched && !message.disabled) {
@@ -53,9 +53,17 @@
                         }
                     </div>
                 </div>
+                <!-- Honeypot: hidden from people, bots fill it in. The server drops such requests. -->
+                <div class="honeypot" aria-hidden="true">
+                    <label for="hp_x7k">Leave empty</label>
+                    <!-- Neutral name + ignore hints so browsers and password managers never autofill it. -->
+                    <input id="hp_x7k" name="hp_x7k" type="text" tabindex="-1" autocomplete="off"
+                        data-lpignore="true" data-1p-ignore data-bwignore data-form-type="other"
+                        [(ngModel)]="contactData.hp_x7k">
+                </div>
                 <div id="checkboxContainer">
                     <div id="checkboxWrapper">
-                        <input ngModel #checkbox="ngModel" [(ngModel)]="contactData.checkbox" id="checkbox" type="checkbox" name="checkbox" id="checkbox" (click)="checkCheckBox()">
+                        <input #checkbox="ngModel" [(ngModel)]="contactData.checkbox" id="checkbox" type="checkbox" name="checkbox" required>
                     </div>
                     <label #checkboxLabel id="checkboxLabel" for="checkbox">
                         {{ 'contact.contactForm.privacyFirstPart' | translate }}
@@ -64,7 +72,7 @@
                         <span>{{ 'contact.contactForm.privacySecondPart' | translate }}</span>
                     </label>
                 </div>
-                @if (!checkBoxIsChecked() && name.valid && email.valid && message.valid) {
+                @if (!contactData.checkbox && name.valid && email.valid && message.valid) {
                 <div id="errorContainer">
                     <p id="errorMessage">{{ 'contact.contactForm.errorMessage' | translate }}</p>
                 </div>
@@ -75,6 +83,11 @@
                         {{ 'contact.contactForm.successMessage' | translate }}
                     </div>
                     }
+                    @if (showRateLimitMessage) {
+                    <div class="feedback-message error">
+                        {{ 'contact.contactForm.rateLimitError' | translate }}
+                    </div>
+                    }
                     @if (showErrorMessage) {
                     <div class="feedback-message error">
                         {{ 'contact.contactForm.submitError' | translate }}
@@ -82,7 +95,7 @@
                     }
                 </div>
                 <div id="sendButtonContainer">
-                    <button id="sendButton" [disabled]="!enableButton()" [ngClass]="{'disabled': !enableButton()}"
+                    <button id="sendButton" [disabled]="contactForm.invalid" [ngClass]="{'disabled': contactForm.invalid}"
                         type="submit">
                         {{ 'contact.contactForm.send' | translate}}</button>
                 </div>

@@ -1,3 +1,4 @@
+import { testProviders } from '../../../testing/test-providers';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { HeaderMobileComponent } from './header-mobile.component';
@@ -8,7 +9,8 @@ describe('HeaderMobileComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [HeaderMobileComponent]
+      imports: [HeaderMobileComponent],
+      providers: testProviders,
     })
     .compileComponents();
 

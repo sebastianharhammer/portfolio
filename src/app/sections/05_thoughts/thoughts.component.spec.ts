@@ -1,3 +1,4 @@
+import { testProviders } from '../../../testing/test-providers';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ThoughtsComponent } from './thoughts.component';
@@ -8,7 +9,8 @@ describe('ThoughtsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ThoughtsComponent]
+      imports: [ThoughtsComponent],
+      providers: testProviders,
     })
     .compileComponents();
 

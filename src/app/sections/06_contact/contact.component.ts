@@ -3,13 +3,14 @@ import { TranslateModule } from '@ngx-translate/core';
 import { LanguageService } from '../../services/language.service/language.service';
 import { LogoComponent } from '../../shared/logo/logo.component';
 import { FormsModule, NgForm } from '@angular/forms';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { ScrollService } from '../../services/scroll.service/scroll.service';
 import { LazyBackgroundDirective } from '../../directives/lazy-background.directive';
+import { TrimmedMinLengthDirective } from '../../directives/trimmed-min-length.directive';
 @Component({
   selector: 'app-contact',
-  imports: [TranslateModule, LogoComponent, FormsModule, CommonModule, LazyBackgroundDirective],
+  imports: [TranslateModule, LogoComponent, FormsModule, CommonModule, LazyBackgroundDirective, TrimmedMinLengthDirective],
   templateUrl: './contact.component.html',
   styleUrl: './contact.component.scss',
   standalone: true,
@@ -17,106 +18,68 @@ import { LazyBackgroundDirective } from '../../directives/lazy-background.direct
 export class ContactComponent {
   languageService = inject(LanguageService);
   http = inject(HttpClient);
-  router = inject(Router);
+  private scrollService = inject(ScrollService);
 
   contactData = {
     name: '',
     email: '',
     message: '',
     checkbox: false,
+    hp_x7k: '', // honeypot, must stay empty
   };
 
-  mailTest = true;
-  emailCorrect = true;
-  nameCorrect = true;
-  messageCorrect = true;
-
-  post = {
-    endPoint: 'https://sebastian-harhammer.com/sendMail.php',
-    body: (payload: any) => JSON.stringify(payload),
-    options: {
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-      },
+  private readonly endPoint = 'https://sebastian-harhammer.com/sendMail.php';
+  private readonly httpOptions = {
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
     },
   };
 
-  /* private readonly emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; */
-  private readonly emailRegex = /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/;
-
   showSuccessMessage = false;
   showErrorMessage = false;
+  showRateLimitMessage = false;
 
+  // Validation lives in the template (required, minlength, maxlength, pattern,
+  // required checkbox); the send button is bound to contactForm.invalid.
   onSubmit(ngForm: NgForm) {
-    if (ngForm.submitted && ngForm.form.valid) {
-      this.http
-        .post(this.post.endPoint, this.post.body(this.contactData), this.post.options)
-        .subscribe({
-        
-          next: (response) => {
-            ngForm.resetForm();
-            this.showSuccessMessage = true;
-            this.showErrorMessage = false;
-            setTimeout(() => {
-              this.showSuccessMessage = false;
-            }, 5000);
-          },
-          error: (error) => {
-            console.error(error);
-            this.showSuccessMessage = false;
-            this.showErrorMessage = true;
-            setTimeout(() => {
-              this.showErrorMessage = false;
-            }, 5000);
-          },
-        });
-    } else if (ngForm.submitted && ngForm.form.valid) {
-      ngForm.resetForm();
+    if (!ngForm.valid) {
+      return;
     }
+    this.http.post(this.endPoint, this.payload(), this.httpOptions).subscribe({
+      next: () => {
+        ngForm.resetForm();
+        this.showFeedback('success');
+      },
+      error: (error: HttpErrorResponse) => {
+        console.error(error);
+        this.showFeedback(error.status === 429 ? 'rateLimit' : 'error');
+      },
+    });
   }
 
-  checkName() {
-    return this.contactData?.name?.length > 2 || false;
+  /** Sends trimmed text, the same values the validators and the server check. */
+  private payload() {
+    const d = this.contactData;
+    return { ...d, name: d.name.trim(), email: d.email.trim(), message: d.message.trim() };
   }
 
-  checkEmail() {
-    return this.contactData?.email ? this.emailRegex.test(this.contactData.email) : false;
-  }
-
-  checkMessage() {
-    return this.contactData?.message?.length > 3 || false;
-  }
-
-  checkCheckBox() {
-    this.contactData.checkbox = !this.contactData.checkbox;
-  }
-
-  checkBoxIsChecked() {
-    return this.contactData.checkbox;
-  }
-
-  enableButton() {
-    if (this.checkName() && this.checkEmail() && this.checkMessage() && this.checkBoxIsChecked()) {
-      return true;
-    } else {
-      return false;
-    }
+  private showFeedback(kind: 'success' | 'error' | 'rateLimit') {
+    this.showSuccessMessage = kind === 'success';
+    this.showErrorMessage = kind === 'error';
+    this.showRateLimitMessage = kind === 'rateLimit';
+    setTimeout(() => {
+      this.showSuccessMessage = false;
+      this.showErrorMessage = false;
+      this.showRateLimitMessage = false;
+    }, 5000);
   }
 
   openPrivacyPolicy() {
-    this.router.navigate(['/privacy-policy']);
-    localStorage.setItem('scrollPosition', window.scrollY.toString());
-     this.router.navigate(['/privacy-policy']).then(() => {
-       window.scrollTo(0, 0);
-     });
+    this.scrollService.openPage('/privacy-policy');
   }
 
   openLegalNotice() {
-    this.router.navigate(['/legal-notice']);
-    localStorage.setItem('scrollPosition', window.scrollY.toString());
-     this.router.navigate(['/privacy-policy']).then(() => {
-       window.scrollTo(0, 0);
-     });
+    this.scrollService.openPage('/legal-notice');
   }
 }

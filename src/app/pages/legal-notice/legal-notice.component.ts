@@ -1,9 +1,9 @@
 import { Component, inject } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
+import { ScrollService } from '../../services/scroll.service/scroll.service';
 import { LanguageService } from '../../services/language.service/language.service';
 
-import { Location } from '@angular/common';
-import { RouterModule, Router } from '@angular/router';
+import { RouterModule } from '@angular/router';
 
 @Component({
   selector: 'app-legal-notice',
@@ -13,18 +13,10 @@ import { RouterModule, Router } from '@angular/router';
 })
 export class LegalNoticeComponent {
   languageService = inject(LanguageService);
-  constructor(private location: Location, private router: Router) {
-    localStorage.setItem('imprintIsOpen', 'true');
-  }
+
+  private scrollService = inject(ScrollService);
 
   goBack(): void {
-    this.router.navigate(['/']).then(() => {
-      const savedPosition = localStorage.getItem('scrollPosition');
-      if (savedPosition) {
-        window.scrollTo(0, parseInt(savedPosition, 10));
-        localStorage.removeItem('scrollPosition');
-        localStorage.removeItem('imprintIsOpen');
-      }
-    });
+    this.scrollService.goBack();
   }
 }
