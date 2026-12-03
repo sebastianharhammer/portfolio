@@ -67,6 +67,24 @@ describe('ContactComponent', () => {
     expect(button().disabled).toBe(true);
   });
 
+  it('counts the name after trimming, like the server (Kevin review 5)', async () => {
+    await fill({ ...valid, name: 'Al ' });
+    expect(button().disabled).toBe(true);
+  });
+
+  it('rejects a whitespace-only message (Kevin review 5)', async () => {
+    await fill({ ...valid, message: '      ' });
+    expect(button().disabled).toBe(true);
+  });
+
+  it('sends trimmed values', async () => {
+    await fill({ ...valid, name: '  Ada  ', message: '  Hello there  ' });
+    (el.querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
+    const req = TestBed.inject(HttpTestingController).expectOne('https://sebastian-harhammer.com/sendMail.php');
+    expect(req.request.body).toEqual(expect.objectContaining({ name: 'Ada', message: 'Hello there' }));
+    req.flush({ status: 'success' });
+  });
+
   it('disables the button again when the TLD is cut to one letter', async () => {
     await fill({ ...valid, email: 'ada@example.c' });
     expect(button().disabled).toBe(true);

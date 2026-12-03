@@ -23,7 +23,7 @@
                     <h2 class="formTitle">{{ 'contact.contactForm.nameLabel' | translate }}</h2>
                     <div id="nameForm">
                         <input #name="ngModel" name="name" [(ngModel)]="contactData.name" class="form-input"
-                            type="text" minlength="3" maxlength="100" placeholder="{{ 'contact.contactForm.namePlaceholder' | translate }}" required
+                            type="text" trimmedMinLength="3" maxlength="100" placeholder="{{ 'contact.contactForm.namePlaceholder' | translate }}" required
                             autocomplete="off">
                         @if (!name.valid && name.touched && !name.disabled) {
                         <span class="errorMessage">{{ 'contact.contactForm.nameError' | translate }}</span>
@@ -45,7 +45,7 @@
                     <h2 class="formTitle">{{ 'contact.contactForm.messageLabel' | translate }}</h2>
                     <div id="messageForm">
                         <textarea #message="ngModel" name="message" [(ngModel)]="contactData.message"
-                            class="form-input" minlength="4" maxlength="5000"
+                            class="form-input" trimmedMinLength="4" maxlength="5000"
                             placeholder="{{ 'contact.contactForm.messagePlaceholder' | translate }}" required
                             autocomplete="off"></textarea>
                         @if (!message.valid && message.touched && !message.disabled) {

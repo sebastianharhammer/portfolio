@@ -7,9 +7,10 @@ import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { ScrollService } from '../../services/scroll.service/scroll.service';
 import { LazyBackgroundDirective } from '../../directives/lazy-background.directive';
+import { TrimmedMinLengthDirective } from '../../directives/trimmed-min-length.directive';
 @Component({
   selector: 'app-contact',
-  imports: [TranslateModule, LogoComponent, FormsModule, CommonModule, LazyBackgroundDirective],
+  imports: [TranslateModule, LogoComponent, FormsModule, CommonModule, LazyBackgroundDirective, TrimmedMinLengthDirective],
   templateUrl: './contact.component.html',
   styleUrl: './contact.component.scss',
   standalone: true,
@@ -44,7 +45,7 @@ export class ContactComponent {
     if (!ngForm.valid) {
       return;
     }
-    this.http.post(this.endPoint, this.contactData, this.httpOptions).subscribe({
+    this.http.post(this.endPoint, this.payload(), this.httpOptions).subscribe({
       next: () => {
         ngForm.resetForm();
         this.showFeedback('success');
@@ -54,6 +55,12 @@ export class ContactComponent {
         this.showFeedback('error');
       },
     });
+  }
+
+  /** Sends trimmed text, the same values the validators and the server check. */
+  private payload() {
+    const d = this.contactData;
+    return { ...d, name: d.name.trim(), email: d.email.trim(), message: d.message.trim() };
   }
 
   private showFeedback(kind: 'success' | 'error') {
