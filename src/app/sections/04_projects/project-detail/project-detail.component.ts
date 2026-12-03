@@ -1,4 +1,3 @@
-import { ProjectsComponent } from '../projects.component';
 import { Component, Input, Output, EventEmitter, inject } from '@angular/core';
 import { HeaderComponent } from '../../../shared/header/header.component';
 
@@ -24,10 +23,9 @@ interface ProjectDetails {
 export class ProjectDetailComponent {
   @Input() project!: string;
   @Output() close = new EventEmitter<void>();
+  /** Asks the parent to show the next project. */
+  @Output() next = new EventEmitter<string>();
   languageService = inject(LanguageService);
-  activeLanguage = this.languageService.activeLanguage;
-
-  private projectsComponent = inject(ProjectsComponent);
 
   projectDetails: Record<string, ProjectDetails> = {
     ellpolloloco: {
@@ -59,7 +57,7 @@ export class ProjectDetailComponent {
   }
   openNextProject(nextProject: string | undefined) {
     if (nextProject) {
-      this.projectsComponent.openProjectDetail(nextProject);
+      this.next.emit(nextProject);
     }
   }
  

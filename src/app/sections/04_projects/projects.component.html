@@ -77,6 +77,6 @@
     </div>
 
     @if (isProjectDetailVisible) {
-      <app-project-detail [project]="selectedProject" (close)="closeProjectDetail()">
+      <app-project-detail [project]="selectedProject" (close)="closeProjectDetail()" (next)="openProjectDetail($event)">
       </app-project-detail>
     }
