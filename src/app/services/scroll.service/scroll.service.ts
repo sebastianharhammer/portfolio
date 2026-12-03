@@ -10,17 +10,26 @@ export class ScrollService {
 
   /** Saves the current position, then opens `path` at its top. */
   openPage(path: string): Promise<void> {
-    localStorage.setItem(SCROLL_POSITION_KEY, window.scrollY.toString());
+    try {
+      localStorage.setItem(SCROLL_POSITION_KEY, window.scrollY.toString());
+    } catch {
+      // Storage blocked or full: still navigate, just without a saved position.
+    }
     return this.router.navigate([path]).then(() => window.scrollTo(0, 0));
   }
 
   /** Goes home and restores the saved position, if any. */
   goBack(): Promise<void> {
     return this.router.navigate(['/']).then(() => {
-      const saved = localStorage.getItem(SCROLL_POSITION_KEY);
+      let saved: string | null = null;
+      try {
+        saved = localStorage.getItem(SCROLL_POSITION_KEY);
+        localStorage.removeItem(SCROLL_POSITION_KEY);
+      } catch {
+        // Storage unavailable: nothing to restore.
+      }
       if (saved) {
         window.scrollTo(0, parseInt(saved, 10));
-        localStorage.removeItem(SCROLL_POSITION_KEY);
       }
     });
   }

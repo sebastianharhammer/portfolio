@@ -29,4 +29,12 @@ describe('ScrollService', () => {
     expect(window.scrollTo).toHaveBeenCalledWith(0, 420);
     expect(localStorage.getItem(SCROLL_POSITION_KEY)).toBeNull();
   });
+
+  it('still navigates when storage throws (Kevin review 8)', async () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    await service.openPage('/privacy-policy');
+    expect(navigate).toHaveBeenCalledWith(['/privacy-policy']);
+  });
 });
