@@ -1,5 +1,6 @@
 <?php
 // Contact form endpoint. Accepts a JSON POST from the portfolio site only.
+// Needs PHP 7.4 or later (arrow functions, nullable return types).
 
 const ALLOWED_ORIGINS = [
     'https://sebastian-harhammer.com',
@@ -8,10 +9,23 @@ const ALLOWED_ORIGINS = [
 const RECIPIENT = 'sebastian.harhammer@gmail.com';
 const RATE_LIMIT_MAX = 5;          // mails per IP ...
 const RATE_LIMIT_WINDOW = 3600;    // ... per hour
+// Where the per-IP counters live. Must be writable by PHP; if it is not, the
+// endpoint refuses to send (fail closed) and logs why.
+const RATE_LIMIT_DIR = null;       // null = sys_get_temp_dir()
+
+// Reverse proxy / CDN. Default: off, the client IP is REMOTE_ADDR.
+// Behind Cloudflare, set TRUSTED_PROXY_HEADER to 'HTTP_CF_CONNECTING_IP' and list
+// Cloudflare's ranges (https://www.cloudflare.com/ips/) in TRUSTED_PROXIES.
+// The header is only believed when REMOTE_ADDR is inside one of those ranges.
+const TRUSTED_PROXY_HEADER = '';
+const TRUSTED_PROXIES = [];        // CIDR strings, e.g. '173.245.48.0/20'
 const NAME_MIN = 3;
 const NAME_MAX = 100;
 const MESSAGE_MIN = 4;
 const MESSAGE_MAX = 5000;
+
+// A PHP warning printed before the JSON would corrupt the response.
+ini_set('display_errors', '0');
 
 header('Content-Type: application/json');
 header('Vary: Origin');
@@ -30,22 +44,80 @@ function respond(int $code, string $status, string $message): void
     exit;
 }
 
-/** Returns true while the client is under the limit, and counts this request. */
-function within_rate_limit(string $ip): bool
+function ip_in_cidr(string $ip, string $cidr): bool
 {
-    $file = sys_get_temp_dir() . '/sendmail_' . hash('sha256', $ip);
-    $now = time();
-    $hits = [];
-    if (is_file($file)) {
-        $hits = json_decode((string) file_get_contents($file), true) ?: [];
-    }
-    $hits = array_values(array_filter($hits, fn($t) => is_int($t) && $t > $now - RATE_LIMIT_WINDOW));
-    if (count($hits) >= RATE_LIMIT_MAX) {
+    [$subnet, $bits] = array_pad(explode('/', $cidr, 2), 2, null);
+    $ipBin = @inet_pton($ip);
+    $subnetBin = @inet_pton((string) $subnet);
+    if ($ipBin === false || $subnetBin === false || strlen($ipBin) !== strlen($subnetBin)) {
         return false;
     }
-    $hits[] = $now;
-    file_put_contents($file, json_encode($hits), LOCK_EX);
-    return true;
+    $bits = $bits === null ? strlen($ipBin) * 8 : (int) $bits;
+    $bytes = intdiv($bits, 8);
+    if (substr($ipBin, 0, $bytes) !== substr($subnetBin, 0, $bytes)) {
+        return false;
+    }
+    $rest = $bits % 8;
+    if ($rest === 0) {
+        return true;
+    }
+    $mask = chr((0xFF << (8 - $rest)) & 0xFF);
+    return (($ipBin[$bytes] & $mask) === ($subnetBin[$bytes] & $mask));
+}
+
+/** The visitor's IP: REMOTE_ADDR, or the trusted proxy's header when the request really comes from that proxy. */
+function client_ip(): string
+{
+    $remote = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+    if (TRUSTED_PROXY_HEADER === '' || empty($_SERVER[TRUSTED_PROXY_HEADER])) {
+        return $remote;
+    }
+    foreach (TRUSTED_PROXIES as $cidr) {
+        if (ip_in_cidr($remote, $cidr)) {
+            $forwarded = trim((string) $_SERVER[TRUSTED_PROXY_HEADER]);
+            return filter_var($forwarded, FILTER_VALIDATE_IP) ? $forwarded : $remote;
+        }
+    }
+    return $remote;
+}
+
+/**
+ * Counts this request for $ip. Returns true while under the limit, false when over it,
+ * null when the counter cannot be stored (caller must refuse: fail closed).
+ * Read and write happen under one exclusive lock, so parallel requests cannot overshoot.
+ */
+function within_rate_limit(string $ip): ?bool
+{
+    $dir = RATE_LIMIT_DIR ?? sys_get_temp_dir();
+    $file = rtrim($dir, '/') . '/sendmail_' . hash('sha256', $ip);
+    $fh = @fopen($file, 'c+');
+    if ($fh === false) {
+        error_log("sendMail.php: rate-limit file not writable: $file");
+        return null;
+    }
+    try {
+        if (!flock($fh, LOCK_EX)) {
+            error_log("sendMail.php: cannot lock rate-limit file: $file");
+            return null;
+        }
+        $now = time();
+        $hits = json_decode((string) stream_get_contents($fh), true) ?: [];
+        $hits = array_values(array_filter($hits, fn($t) => is_int($t) && $t > $now - RATE_LIMIT_WINDOW));
+        if (count($hits) >= RATE_LIMIT_MAX) {
+            return false;
+        }
+        $hits[] = $now;
+        $json = json_encode($hits);
+        if (!ftruncate($fh, 0) || !rewind($fh) || fwrite($fh, $json) !== strlen($json)) {
+            error_log("sendMail.php: cannot write rate-limit file: $file");
+            return null;
+        }
+        fflush($fh);
+        return true;
+    } finally {
+        flock($fh, LOCK_UN);
+        fclose($fh);
+    }
 }
 
 function str_len(string $s): int
@@ -89,7 +161,11 @@ switch ($_SERVER['REQUEST_METHOD']) {
             respond(400, 'error', 'Invalid input');
         }
 
-        if (!within_rate_limit($_SERVER['REMOTE_ADDR'] ?? 'unknown')) {
+        $allowed = within_rate_limit(client_ip());
+        if ($allowed === null) {
+            respond(503, 'error', 'Service temporarily unavailable');
+        }
+        if ($allowed === false) {
             respond(429, 'error', 'Too many requests');
         }
 
