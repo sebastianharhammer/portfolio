@@ -40,30 +40,30 @@ export class HeaderMobileComponent {
   scrollToSection(sectionId: string) {
     this.closeHeader();
     setTimeout(() => {
-    if (this.isProjectDetailOpen) {
-      this.closeDetail();
+      if (this.isProjectDetailOpen) {
+        this.closeDetail();
       }
     }, 100);
     setTimeout(() => {
-      const element = document.getElementById(sectionId);
-      const headerHeight =
-        document.querySelector('.navbar-menu')?.clientHeight || 80;
-      if (element) {
-        const elementPosition =
-          element.getBoundingClientRect().top + window.scrollY;
-        const offsetPosition = elementPosition - headerHeight - 10;
-        window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
-      } else if (
-        localStorage.getItem('imprintIsOpen') === 'true' ||
-        localStorage.getItem('privacyPolicyIsOpen') === 'true'
-      ) {
-        this.router.navigate(['/']).then(() => {
-          setTimeout(() => {
-            this.scrollToSection(sectionId);
-          }, 300);
+      // On the legal pages the home sections are not rendered: go home first, then scroll once.
+      if (!this.scrollToElement(sectionId)) {
+        this.router.navigate(['/home']).then(() => {
+          setTimeout(() => this.scrollToElement(sectionId), 300);
         });
       }
     }, 100);
+  }
+
+  /** Scrolls below the fixed mobile header; returns false when the section is not on the page. */
+  private scrollToElement(sectionId: string): boolean {
+    const element = document.getElementById(sectionId);
+    if (!element) {
+      return false;
+    }
+    const headerHeight = document.querySelector('.navbar-menu')?.clientHeight || 80;
+    const offsetPosition = element.getBoundingClientRect().top + window.scrollY - headerHeight - 10;
+    window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
+    return true;
   }
 
   goBack(): void {

@@ -2,7 +2,6 @@ import { Component, inject } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { LanguageService } from '../../services/language.service/language.service';
 
-import { Location } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 
 @Component({
@@ -13,9 +12,7 @@ import { RouterModule, Router } from '@angular/router';
 })
 export class LegalNoticeComponent {
   languageService = inject(LanguageService);
-  constructor(private location: Location, private router: Router) {
-    localStorage.setItem('imprintIsOpen', 'true');
-  }
+  private router = inject(Router);
 
   goBack(): void {
     this.router.navigate(['/']).then(() => {
@@ -23,7 +20,6 @@ export class LegalNoticeComponent {
       if (savedPosition) {
         window.scrollTo(0, parseInt(savedPosition, 10));
         localStorage.removeItem('scrollPosition');
-        localStorage.removeItem('imprintIsOpen');
       }
     });
   }
