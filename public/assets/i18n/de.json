@@ -105,7 +105,8 @@
       "errorMessage": "Bitte stimmen Sie der Datenschutzerklärung zu, bevor Sie die Nachricht senden.",
       "send": "Senden",
       "successMessage": "Nachricht erfolgreich gesendet!",
-      "submitError": "Fehler beim Senden der Nachricht. Bitte versuchen Sie es erneut."
+      "submitError": "Fehler beim Senden der Nachricht. Bitte versuchen Sie es erneut.",
+      "rateLimitError": "Zu viele Nachrichten. Bitte warten Sie eine Stunde und versuchen Sie es dann erneut."
     }
   },
 

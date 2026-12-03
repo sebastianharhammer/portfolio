@@ -106,7 +106,8 @@
       "errorMessage": "Please agree to the privacy policy before sending the message.",
       "send": "Send",
       "successMessage": "Message sent successfully!",
-      "submitError": "Error sending message. Please try again."
+      "submitError": "Error sending message. Please try again.",
+      "rateLimitError": "Too many messages. Please wait an hour and try again."
     }
   },
   "privacy_policy": {

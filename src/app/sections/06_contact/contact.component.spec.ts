@@ -102,6 +102,26 @@ describe('ContactComponent', () => {
     expect(component.showSuccessMessage).toBe(true);
   });
 
+  it('shows a separate message when rate limited (Kevin review 7)', async () => {
+    await fill(valid);
+    (el.querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
+    TestBed.inject(HttpTestingController)
+      .expectOne('https://sebastian-harhammer.com/sendMail.php')
+      .flush({ status: 'error' }, { status: 429, statusText: 'Too Many Requests' });
+    expect(component.showRateLimitMessage).toBe(true);
+    expect(component.showErrorMessage).toBe(false);
+  });
+
+  it('shows the generic error for other failures', async () => {
+    await fill(valid);
+    (el.querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
+    TestBed.inject(HttpTestingController)
+      .expectOne('https://sebastian-harhammer.com/sendMail.php')
+      .flush({ status: 'error' }, { status: 500, statusText: 'Server Error' });
+    expect(component.showErrorMessage).toBe(true);
+    expect(component.showRateLimitMessage).toBe(false);
+  });
+
   it('opens the legal notice, not the privacy policy (finding 5)', () => {
     const openPage = vi.spyOn(TestBed.inject(ScrollService), 'openPage').mockResolvedValue();
     component.openLegalNotice();

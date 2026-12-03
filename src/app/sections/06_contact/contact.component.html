@@ -83,6 +83,11 @@
                         {{ 'contact.contactForm.successMessage' | translate }}
                     </div>
                     }
+                    @if (showRateLimitMessage) {
+                    <div class="feedback-message error">
+                        {{ 'contact.contactForm.rateLimitError' | translate }}
+                    </div>
+                    }
                     @if (showErrorMessage) {
                     <div class="feedback-message error">
                         {{ 'contact.contactForm.submitError' | translate }}

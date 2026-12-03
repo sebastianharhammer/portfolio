@@ -3,7 +3,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { LanguageService } from '../../services/language.service/language.service';
 import { LogoComponent } from '../../shared/logo/logo.component';
 import { FormsModule, NgForm } from '@angular/forms';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { ScrollService } from '../../services/scroll.service/scroll.service';
 import { LazyBackgroundDirective } from '../../directives/lazy-background.directive';
@@ -38,6 +38,7 @@ export class ContactComponent {
 
   showSuccessMessage = false;
   showErrorMessage = false;
+  showRateLimitMessage = false;
 
   // Validation lives in the template (required, minlength, maxlength, pattern,
   // required checkbox); the send button is bound to contactForm.invalid.
@@ -50,9 +51,9 @@ export class ContactComponent {
         ngForm.resetForm();
         this.showFeedback('success');
       },
-      error: (error) => {
+      error: (error: HttpErrorResponse) => {
         console.error(error);
-        this.showFeedback('error');
+        this.showFeedback(error.status === 429 ? 'rateLimit' : 'error');
       },
     });
   }
@@ -63,12 +64,14 @@ export class ContactComponent {
     return { ...d, name: d.name.trim(), email: d.email.trim(), message: d.message.trim() };
   }
 
-  private showFeedback(kind: 'success' | 'error') {
+  private showFeedback(kind: 'success' | 'error' | 'rateLimit') {
     this.showSuccessMessage = kind === 'success';
     this.showErrorMessage = kind === 'error';
+    this.showRateLimitMessage = kind === 'rateLimit';
     setTimeout(() => {
       this.showSuccessMessage = false;
       this.showErrorMessage = false;
+      this.showRateLimitMessage = false;
     }, 5000);
   }
 
