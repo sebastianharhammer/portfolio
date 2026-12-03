@@ -106,18 +106,16 @@ export class ContactComponent {
   }
 
   openPrivacyPolicy() {
-    this.router.navigate(['/privacy-policy']);
-    localStorage.setItem('scrollPosition', window.scrollY.toString());
-     this.router.navigate(['/privacy-policy']).then(() => {
-       window.scrollTo(0, 0);
-     });
+    this.openPage('/privacy-policy');
   }
 
   openLegalNotice() {
-    this.router.navigate(['/legal-notice']);
+    this.openPage('/legal-notice');
+  }
+
+  /** Remembers where the visitor was, then opens the page at its top. */
+  private openPage(path: string) {
     localStorage.setItem('scrollPosition', window.scrollY.toString());
-     this.router.navigate(['/privacy-policy']).then(() => {
-       window.scrollTo(0, 0);
-     });
+    this.router.navigate([path]).then(() => window.scrollTo(0, 0));
   }
 }
