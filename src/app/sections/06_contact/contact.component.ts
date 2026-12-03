@@ -24,7 +24,7 @@ export class ContactComponent {
     email: '',
     message: '',
     checkbox: false,
-    website: '',
+    hp_x7k: '', // honeypot, must stay empty
   };
 
   private readonly endPoint = 'https://sebastian-harhammer.com/sendMail.php';

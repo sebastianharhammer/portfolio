@@ -142,8 +142,8 @@ switch ($_SERVER['REQUEST_METHOD']) {
             respond(400, 'error', 'Invalid request');
         }
 
-        // Honeypot: the hidden "website" field is empty for humans. Pretend success for bots.
-        if (!empty($params['website'])) {
+        // Honeypot: the hidden "hp_x7k" field is empty for humans. Pretend success for bots.
+        if (!empty($params['hp_x7k'])) {
             respond(200, 'success', 'Email sent successfully');
         }
 

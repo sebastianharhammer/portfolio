@@ -78,7 +78,7 @@ describe('ContactComponent', () => {
     const req = TestBed.inject(HttpTestingController).expectOne('https://sebastian-harhammer.com/sendMail.php');
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual(
-      expect.objectContaining({ name: 'Ada', email: 'ada@example.com', checkbox: true, website: '' }),
+      expect.objectContaining({ name: 'Ada', email: 'ada@example.com', checkbox: true, hp_x7k: '' }),
     );
     req.flush({ status: 'success' });
     expect(component.showSuccessMessage).toBe(true);

@@ -55,9 +55,11 @@
                 </div>
                 <!-- Honeypot: hidden from people, bots fill it in. The server drops such requests. -->
                 <div class="honeypot" aria-hidden="true">
-                    <label for="website">Website</label>
-                    <input id="website" name="website" type="text" tabindex="-1" autocomplete="off"
-                        [(ngModel)]="contactData.website">
+                    <label for="hp_x7k">Leave empty</label>
+                    <!-- Neutral name + ignore hints so browsers and password managers never autofill it. -->
+                    <input id="hp_x7k" name="hp_x7k" type="text" tabindex="-1" autocomplete="off"
+                        data-lpignore="true" data-1p-ignore data-bwignore data-form-type="other"
+                        [(ngModel)]="contactData.hp_x7k">
                 </div>
                 <div id="checkboxContainer">
                     <div id="checkboxWrapper">
