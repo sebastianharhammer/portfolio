@@ -2,7 +2,8 @@ import { Component, inject } from '@angular/core';
 
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { LanguageService } from '../../services/language.service/language.service';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslateModule } from '@ngx-translate/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LazyBackgroundDirective } from '../../directives/lazy-background.directive';
 interface PeelOffImage {
   src: string;
@@ -27,12 +28,10 @@ export class SkillSetComponent {
   bottomPartText0 = '';
   topPartText2 = '';
   
-  constructor(private translate: TranslateService) {
-    this.initalizePeelOffLanguage();
-    this.translate.onLangChange.subscribe(() => {
-      setTimeout(() => {
-        this.initalizePeelOffLanguage();
-      });
+  constructor() {
+    // Re-pick the language-specific sticker images on every switch; stops when the component is destroyed.
+    this.languageService.activeLanguage$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.initalizePeelOffLanguage();
     });
   }
 

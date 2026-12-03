@@ -2,9 +2,7 @@ import { Component, inject, Input, Output } from '@angular/core';
 import { Router } from '@angular/router';
 import { RouterModule } from '@angular/router';
 
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import translationEN from '../../../../public/assets/i18n/en.json';
-import translationDE from '../../../../public/assets/i18n/de.json';
+import { TranslateModule } from '@ngx-translate/core';
 import { LanguageService } from '../../services/language.service/language.service';
 import { EventEmitter } from '@angular/core';
 
@@ -78,19 +76,13 @@ export class HeaderMobileComponent {
     });
   }
 
-  activeLanguage: 'en' | 'de' = 'en';
   languageService = inject(LanguageService);
 
-  constructor(private translate: TranslateService) {
-    translate.setTranslation('en', translationEN);
-    translate.setTranslation('de', translationDE);
-    translate.setDefaultLang('en');
-    translate.use(this.activeLanguage);
+  get activeLanguage() {
+    return this.languageService.activeLanguage;
   }
 
   useLanguage(language: string) {
-    this.translate.use(language);
-    this.activeLanguage = language as 'en' | 'de';
-    this.languageService.activeLanguage = this.activeLanguage;
+    this.languageService.setLanguage(language);
   }
 }

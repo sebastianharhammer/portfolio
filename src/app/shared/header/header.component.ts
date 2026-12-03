@@ -8,9 +8,7 @@ import {
   Output,
 } from '@angular/core';
 
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import translationEN from '../../../../public/assets/i18n/en.json';
-import translationDE from '../../../../public/assets/i18n/de.json';
+import { TranslateModule } from '@ngx-translate/core';
 import { LanguageService } from '../../services/language.service/language.service';
 import { HeaderMobileComponent } from '../header-mobile/header-mobile.component';
 import { RouterModule, Router } from '@angular/router';
@@ -21,7 +19,6 @@ import { ProjectDetailComponent } from '../../sections/04_projects/project-detai
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss',
   standalone: true,
-  providers: [TranslateService],
 })
 export class HeaderComponent {
   @Output() close = new EventEmitter<void>();
@@ -87,21 +84,13 @@ export class HeaderComponent {
       this.scrollToSection(sectionId);
     });
   }
-  activeLanguage: 'en' | 'de' = 'en';
   languageService = inject(LanguageService);
 
-  constructor(private translate: TranslateService) {
-    translate.setTranslation('en', translationEN);
-    translate.setTranslation('de', translationDE);
-    translate.setDefaultLang('en');
-    translate.use(this.activeLanguage);
+  get activeLanguage() {
+    return this.languageService.activeLanguage;
   }
 
   useLanguage(language: string) {
-    this.translate.use(language);
-    this.activeLanguage = language as 'en' | 'de';
-    this.languageService.activeLanguage = this.activeLanguage;
-    localStorage.setItem('language', language);
+    this.languageService.setLanguage(language);
   }
-
 }
