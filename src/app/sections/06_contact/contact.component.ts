@@ -5,7 +5,7 @@ import { LogoComponent } from '../../shared/logo/logo.component';
 import { FormsModule, NgForm } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { ScrollService } from '../../services/scroll.service/scroll.service';
 import { LazyBackgroundDirective } from '../../directives/lazy-background.directive';
 @Component({
   selector: 'app-contact',
@@ -17,7 +17,7 @@ import { LazyBackgroundDirective } from '../../directives/lazy-background.direct
 export class ContactComponent {
   languageService = inject(LanguageService);
   http = inject(HttpClient);
-  router = inject(Router);
+  private scrollService = inject(ScrollService);
 
   contactData = {
     name: '',
@@ -66,16 +66,10 @@ export class ContactComponent {
   }
 
   openPrivacyPolicy() {
-    this.openPage('/privacy-policy');
+    this.scrollService.openPage('/privacy-policy');
   }
 
   openLegalNotice() {
-    this.openPage('/legal-notice');
-  }
-
-  /** Remembers where the visitor was, then opens the page at its top. */
-  private openPage(path: string) {
-    localStorage.setItem('scrollPosition', window.scrollY.toString());
-    this.router.navigate([path]).then(() => window.scrollTo(0, 0));
+    this.scrollService.openPage('/legal-notice');
   }
 }

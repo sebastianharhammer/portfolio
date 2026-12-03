@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { RouterModule } from '@angular/router';
 
 import { TranslateModule } from '@ngx-translate/core';
+import { ScrollService } from '../../services/scroll.service/scroll.service';
 import { LanguageService } from '../../services/language.service/language.service';
 import { EventEmitter } from '@angular/core';
 
@@ -66,14 +67,10 @@ export class HeaderMobileComponent {
     return true;
   }
 
+  private scrollService = inject(ScrollService);
+
   goBack(): void {
-    this.router.navigate(['/']).then(() => {
-      const savedPosition = localStorage.getItem('scrollPosition');
-      if (savedPosition) {
-        window.scrollTo(0, parseInt(savedPosition, 10));
-        localStorage.removeItem('scrollPosition');
-      }
-    });
+    this.scrollService.goBack();
   }
 
   languageService = inject(LanguageService);
