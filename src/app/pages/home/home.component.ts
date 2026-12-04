@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { HeroComponent } from '../../sections/01_hero/hero.component';
 import { AboutMeComponent } from '../../sections/02_about-me/about-me.component';
@@ -20,6 +20,7 @@ import { TranslateService } from '@ngx-translate/core';
     ContactComponent,
   ],
   templateUrl: './home.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './home.component.scss',
 })
 export class HomeComponent {

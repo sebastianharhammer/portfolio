@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { LanguageService } from '../../services/language.service/language.service';
 import { LogoComponent } from '../../shared/logo/logo.component';
@@ -13,6 +13,7 @@ import { TrimmedMinLengthDirective } from '../../directives/trimmed-min-length.d
   imports: [TranslateModule, LogoComponent, FormsModule, CommonModule, LazyBackgroundDirective, TrimmedMinLengthDirective],
   templateUrl: './contact.component.html',
   styleUrl: './contact.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
 })
 export class ContactComponent {

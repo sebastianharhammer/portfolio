@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { LanguageService } from '../../services/language.service/language.service';
 import { TranslateModule } from '@ngx-translate/core';
 
@@ -6,6 +6,7 @@ import { TranslateModule } from '@ngx-translate/core';
   selector: 'app-thoughts',
   imports: [TranslateModule],
   templateUrl: './thoughts.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './thoughts.component.scss'
 })
 export class ThoughtsComponent {

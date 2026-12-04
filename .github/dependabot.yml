@@ -7,6 +7,10 @@ updates:
       day: "monday"
     open-pull-requests-limit: 5
     groups:
+      angular:
+        patterns:
+          - "@angular/*"
+          - "@angular-devkit/*"
       minor-and-patch:
         update-types:
           - "minor"

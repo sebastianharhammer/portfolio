@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, inject } from '@angular/core';
+import { Component, Input, Output, EventEmitter, inject, ChangeDetectionStrategy } from '@angular/core';
 import { HeaderComponent } from '../../../shared/header/header.component';
 
 import { TranslateModule } from '@ngx-translate/core';
@@ -18,6 +18,7 @@ interface ProjectDetails {
   selector: 'app-project-detail',
   imports: [HeaderComponent, TranslateModule, LogoComponent],
   templateUrl: './project-detail.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './project-detail.component.scss',
 })
 export class ProjectDetailComponent {
