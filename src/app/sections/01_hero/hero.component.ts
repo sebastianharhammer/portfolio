@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 
 import { HeaderComponent } from '../../shared/header/header.component';
 import { TranslateService, TranslateModule } from '@ngx-translate/core';
@@ -9,6 +9,7 @@ import { LazyBackgroundDirective } from '../../directives/lazy-background.direct
   selector: 'app-hero',
   imports: [TranslateModule, PictureFrameComponent, LazyBackgroundDirective],
   templateUrl: './hero.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './hero.component.scss',
 })
 export class HeroComponent {

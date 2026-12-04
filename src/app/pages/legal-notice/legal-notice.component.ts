@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { ScrollService } from '../../services/scroll.service/scroll.service';
 import { LanguageService } from '../../services/language.service/language.service';
@@ -9,6 +9,7 @@ import { RouterModule } from '@angular/router';
   selector: 'app-legal-notice',
   imports: [TranslateModule, RouterModule],
   templateUrl: './legal-notice.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './legal-notice.component.scss'
 })
 export class LegalNoticeComponent {

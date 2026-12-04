@@ -1,4 +1,4 @@
-import { Component, OnDestroy, inject } from '@angular/core';
+import { Component, OnDestroy, inject, ChangeDetectionStrategy } from '@angular/core';
 
 import { LanguageService } from '../../services/language.service/language.service';
 import { TranslateModule } from '@ngx-translate/core';
@@ -8,6 +8,7 @@ import { ProjectDetailComponent } from './project-detail/project-detail.componen
   selector: 'app-projects',
   imports: [TranslateModule, ProjectDetailComponent],
   templateUrl: './projects.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './projects.component.scss'
 })
 export class ProjectsComponent implements OnDestroy {

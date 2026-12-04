@@ -1,4 +1,4 @@
-import { Component, inject, Input, Output } from '@angular/core';
+import { Component, inject, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { RouterModule } from '@angular/router';
 
@@ -12,6 +12,7 @@ import { EventEmitter } from '@angular/core';
   imports: [RouterModule, TranslateModule],
   templateUrl: './header-mobile.component.html',
   styleUrl: './header-mobile.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
 })
 export class HeaderMobileComponent {

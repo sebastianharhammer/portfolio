@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { LanguageService } from '../../services/language.service/language.service';
@@ -16,6 +16,7 @@ interface PeelOffImage {
   selector: 'app-skill-set',
   imports: [TranslateModule, LazyBackgroundDirective],
   templateUrl: './skill-set.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './skill-set.component.scss',
 })
 

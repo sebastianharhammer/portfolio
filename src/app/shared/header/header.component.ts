@@ -6,6 +6,7 @@ import {
   EventEmitter,
   Input,
   Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 
 import { TranslateModule } from '@ngx-translate/core';
@@ -19,6 +20,7 @@ import { ProjectDetailComponent } from '../../sections/04_projects/project-detai
   imports: [RouterModule, TranslateModule, HeaderMobileComponent],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
 })
 export class HeaderComponent {
