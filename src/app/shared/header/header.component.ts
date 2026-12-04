@@ -6,7 +6,7 @@ import {
   EventEmitter,
   Input,
   Output,
-  ChangeDetectionStrategy
+  ChangeDetectionStrategy,
 } from '@angular/core';
 
 import { TranslateModule } from '@ngx-translate/core';
