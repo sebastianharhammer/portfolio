@@ -34,7 +34,7 @@
     "@angular/localize": "^22.3.4",
     "@types/aos": "^3.0.7",
     "jsdom": "^31.3.0",
-    "typescript": "~6.0.3",
+    "typescript": "~7.1.2",
     "vitest": "^4.1.12"
   }
 }
